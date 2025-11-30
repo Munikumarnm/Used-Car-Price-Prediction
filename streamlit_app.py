@@ -118,6 +118,11 @@ if st.button("Calculate Selling Price", type="primary", use_container_width=True
         prediction = model.predict([features])
         selling_price = round(float(prediction[0]), 2)
         
+        # Calculate price range (±15% for confidence interval)
+        margin = selling_price * 0.15
+        price_min = round(selling_price - margin, 2)
+        price_max = round(selling_price + margin, 2)
+        
         # Display result
         if selling_price < 0:
             st.markdown(f"""
@@ -131,16 +136,21 @@ if st.button("Calculate Selling Price", type="primary", use_container_width=True
                 <div class="result-box result-success">
                     <p>✅ Estimated Selling Price</p>
                     <div class="result-value">₹{selling_price} <span style="font-size: 20px;">lakhs</span></div>
+                    <p style="margin: 15px 0; font-size: 14px; color: #666;">
+                        <strong>Estimated Range:</strong> ₹{price_min} – ₹{price_max} lakhs
+                    </p>
                 </div>
             """, unsafe_allow_html=True)
             
-            # Summary
+            # Summary with range
             st.info(f"""
             **Car Summary:**
             - Vehicle Age: {no_year} years
             - Showroom Price: ₹{present_price} lakhs
             - Kilometers: {kms_driven:,}
             - Fuel: {fuel_type} | Seller: {seller_type} | Transmission: {transmission}
+            
+            **Price Estimate:** ₹{selling_price} lakhs (Range: ₹{price_min}–₹{price_max} lakhs)
             """)
     
     except Exception as e:
